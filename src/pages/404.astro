@@ -1,0 +1,22 @@
+---
+import Site from '../layouts/Site.astro'
+import Intro from '../components/Intro.astro'
+import Icon from '../components/Icon.astro'
+---
+
+<Site title="Page not found" description="Find PulsarPoint services and contact information." missing>
+  <Intro
+    eyebrow="Error 404"
+    title="Page not found"
+    description="This page may have moved or been removed."
+  >
+    <div class="actions">
+      <a href="/" class="button">
+        Back to home <Icon />
+      </a>
+      <a href="/services" class="text-link">
+        Our services <Icon />
+      </a>
+    </div>
+  </Intro>
+</Site>

@@ -1,0 +1,47 @@
+---
+import { render } from 'astro:content'
+import Site from '../../layouts/Site.astro'
+import Finding from '../../components/Finding.astro'
+import Icon from '../../components/Icon.astro'
+import Intro from '../../components/Intro.astro'
+import { services } from '../../lib/services'
+export async function getStaticPaths() {
+  return (await services()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }))
+}
+const { entry } = Astro.props
+const { title, description, question, answer } = entry.data
+const { Content } = await render(entry)
+---
+
+<Site title={title} description={description}>
+  <Intro illustration={entry.id} eyebrow="Security services" title={title} description={description}>
+    <div class="actions">
+      <a class="button" href="/company/contact_us">
+        Contact us <Icon class="diagonal" />
+      </a>
+      <a href="/services" class="text-link">
+        All services <Icon />
+      </a>
+    </div>
+  </Intro>
+  <section class="wrap split block-space detail">
+    <div class="prose">
+      <h2>When to choose this service</h2>
+      <Content />
+    </div>
+    <aside>
+      <Finding entry={entry} />
+      <div class="deliverables">
+        <h2>What you receive</h2>
+        <p>
+          A report documenting the scope, limitations and findings. Each finding explains the impact, its
+          priority and how your team can verify a fix.
+        </p>
+        <details>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      </div>
+    </aside>
+  </section>
+</Site>

@@ -1,0 +1,8 @@
+---
+interface Props {
+  name?: string
+}
+const { name = 'structure' } = Astro.props
+---
+
+<img class="pulsar" width="720" height="610" src={'/art/' + name + '.svg'} alt="" fetchpriority="high" />

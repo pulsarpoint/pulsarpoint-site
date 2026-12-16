@@ -1,0 +1,128 @@
+---
+import Site from '../../layouts/Site.astro'
+import Icon from '../../components/Icon.astro'
+import Offices from '../../components/Offices.astro'
+const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim()
+---
+
+<Site
+  contact
+  title="Contact us"
+  description="Contact the PulsarPoint team in Houston or Belgrade about a security assessment. Send a message, call or email us directly."
+>
+  <section class="wrap split block-space contact">
+    <div>
+      <p class="eyebrow">Contact us</p>
+      <h1>
+        Talk to <span>our team.</span>
+      </h1>
+      <p class="lead">
+        Tell us what you’d like to assess. Please leave out passwords and sensitive technical details.
+      </p>
+      <a class="text-link" href="mailto:info@pulsarpoint.com">
+        info@pulsarpoint.com <Icon class="diagonal" />
+      </a>
+    </div>
+    <form method="post" action="/api/contact" id="contact-form">
+      <label>
+        Name
+        <input autocomplete="name" required name="name" maxlength="100" type="text" />
+      </label>
+      <label>
+        Email
+        <input autocomplete="email" required name="email" type="email" maxlength="254" />
+      </label>
+      <label>
+        Message<textarea required name="message" rows="6" maxlength="4000"></textarea>
+      </label>
+      <p class="notice">
+        We use your details to respond to your inquiry. Read our{' '}
+        <a href="/company/privacy_policy">privacy policy</a>.
+      </p>
+      {sitekey ? (
+        <div
+          class="cf-turnstile"
+          data-action="contact"
+          data-size="flexible"
+          data-theme="light"
+          data-sitekey={sitekey}
+        ></div>
+      ) : (
+        <p class="notice">
+          Online submissions are unavailable. Please{' '}
+          <a href="mailto:info@pulsarpoint.com">email us directly</a>.
+        </p>
+      )}
+      <noscript>Please enable JavaScript to send a message, or use the email link.</noscript>
+      <button class="button" disabled type="submit">
+        <span>Send message</span>
+        <Icon />
+      </button>
+      <p class="form-result" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  <section class="wrap block-space rule">
+    <h2>Our offices</h2>
+    <Offices />
+  </section>
+  {sitekey && (
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  )}
+</Site>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact-form')
+  if (form?.querySelector('.cf-turnstile')) {
+    const submit = form.querySelector('button')!
+    const label = submit.querySelector('span')!
+    const result = form.querySelector<HTMLElement>('.form-result')!
+    submit.disabled = false
+    let requestId = crypto.randomUUID()
+    let lastBody = ''
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      if (submit.disabled) return
+      const fields = new FormData(form)
+      const token = fields.get('cf-turnstile-response')
+      if (!token) {
+        result.textContent = 'Please complete the verification. If it does not load, email us directly.'
+        return
+      }
+      const body = {
+        name: fields.get('name'),
+        email: fields.get('email'),
+        message: fields.get('message'),
+      }
+      if (JSON.stringify(body) !== lastBody) requestId = crypto.randomUUID()
+      lastBody = JSON.stringify(body)
+      submit.disabled = true
+      label.textContent = 'Sending…'
+      result.textContent = ''
+      const inputs = form.querySelectorAll('input:not([type=hidden]), textarea')
+      inputs.forEach((el) => el.setAttribute('readonly', ''))
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...body, token, requestId }),
+          signal: AbortSignal.timeout(25000),
+        })
+        const data = await response.json()
+        if (response.ok && data.ok === true) {
+          result.textContent = 'Thank you. Your message has been sent.'
+          form.reset()
+          requestId = crypto.randomUUID()
+        } else {
+          result.textContent = data.error || 'Please try again or email us directly.'
+        }
+      } catch {
+        result.textContent = 'We could not confirm delivery. Please retry or email us directly.'
+      } finally {
+        inputs.forEach((el) => el.removeAttribute('readonly'))
+        submit.disabled = false
+        label.textContent = 'Send message'
+        const widget = (window as Window & { turnstile?: { reset: () => void } }).turnstile
+        widget?.reset()
+      }
+    })
+  }
+</script>

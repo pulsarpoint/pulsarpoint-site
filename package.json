@@ -1,0 +1,37 @@
+{
+  "name": "pulsarpoint-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "npm run artwork && astro dev",
+    "artwork": "node scripts/artwork.mjs",
+    "build": "npm run artwork && astro build",
+    "check": "astro check && tsc --noEmit -p worker/tsconfig.json",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "npm run build && npm run check && npm test && wrangler deploy --dry-run",
+    "preview": "npm run build && wrangler dev --local --port 8796",
+    "deploy": "npm run verify && node scripts/preflight.mjs && wrangler deploy",
+    "test:routing": "node tests/routing.mjs",
+    "format": "prettier --write src scripts worker tests"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@astrojs/sitemap": "3.7.8",
+    "@cloudflare/workers-types": "5.20261214.1",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@napi-rs/canvas": "1.2.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.19.5",
+    "astro": "7.5.2",
+    "pdf-lib": "1.17.1",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "wrangler": "4.175.0"
+  }
+}

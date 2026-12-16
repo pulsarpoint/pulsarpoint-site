@@ -1,0 +1,22 @@
+---
+import Pulsar from './Pulsar.astro'
+interface Props {
+  illustration?: string
+  eyebrow: string
+  title: string
+  description: string
+}
+const { illustration, eyebrow, title, description } = Astro.props
+---
+
+<section class="intro">
+  <div class="wrap relative">
+    <div class="intro-copy">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      <slot />
+    </div>
+    <Pulsar name={illustration} />
+  </div>
+</section>

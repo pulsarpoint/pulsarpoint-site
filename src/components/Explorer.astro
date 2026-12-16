@@ -1,0 +1,66 @@
+---
+import Icon from './Icon.astro'
+import Finding from './Finding.astro'
+import { services, servicePath } from '../lib/services'
+const list = await services()
+---
+
+<section class="wrap split block-space" id="examples" aria-labelledby="examples-heading">
+  <div>
+    <h2 id="examples-heading">What we test</h2>
+    <div class="selector">
+      {list.map((s, i) => (
+        <a class:list={['choice', { selected: i === 0 }]} href={servicePath(s)} data-example={s.id}>
+          <Icon name={s.id} />
+          {s.data.label}
+          <Icon />
+        </a>
+      ))}
+    </div>
+  </div>
+  <div class="example-stack">
+    <div aria-live="polite">
+      {list.map((s, i) => (
+        <Finding entry={s} selector hidden={i !== 0} />
+      ))}
+    </div>
+    <div class="pager" hidden>
+      <button aria-label="Previous finding">
+        <Icon class="back" />
+      </button>
+      <button aria-label="Next finding">
+        <Icon />
+      </button>
+    </div>
+  </div>
+</section>
+<script>
+  const container = document.querySelector<HTMLElement>('#examples')
+  if (container) {
+    const choices = Array.from(container.querySelectorAll<HTMLAnchorElement>('.choice')).map((link) => {
+      const btn = document.createElement('button')
+      btn.className = link.className
+      btn.setAttribute('aria-controls', 'example-' + link.dataset.example)
+      btn.append(...Array.from(link.childNodes))
+      link.replaceWith(btn)
+      return btn
+    })
+    const panels = container.querySelectorAll<HTMLElement>('.finding')
+    let active = 0
+    const show = (i: number) => {
+      active = (choices.length + i) % choices.length
+      choices.forEach((btn, n) => {
+        btn.classList.toggle('selected', n === active)
+        btn.setAttribute('aria-pressed', String(n === active))
+        panels[n].hidden = active !== n
+      })
+    }
+    choices.forEach((btn, i) => btn.addEventListener('click', () => show(i)))
+    const pager = container.querySelector<HTMLElement>('.pager')!
+    pager
+      .querySelectorAll('button')
+      .forEach((button, i) => button.addEventListener('click', () => show(active + (i ? 1 : -1))))
+    pager.hidden = false
+    show(0)
+  }
+</script>

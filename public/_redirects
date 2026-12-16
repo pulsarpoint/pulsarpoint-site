@@ -1,0 +1,8 @@
+/about_us /company/about_us 301
+/contact_us /company/contact_us 301
+/privacy_policy /company/privacy_policy 301
+/company/privacy /company/privacy_policy 301
+/contact /company/contact_us 301
+/about /company/about_us 301
+/privacy /company/privacy_policy 301
+/sitemap.xml /sitemap-index.xml 301

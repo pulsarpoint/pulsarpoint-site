@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pulsarpoint-site",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/contact"],
+  },
+  "ratelimits": [
+    { "name": "CONTACT_LIMIT", "namespace_id": "31704", "simple": { "limit": 5, "period": 60 } },
+  ],
+  "vars": { "CONTACT_FROM": "website@pulsarpoint.com", "CONTACT_TO": "info@pulsarpoint.com" },
+  "secrets": { "required": ["TURNSTILE_SECRET_KEY", "RESEND_API_KEY"] },
+}

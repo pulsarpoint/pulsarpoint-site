@@ -1,0 +1,28 @@
+---
+import Site from '../../layouts/Site.astro'
+import Icon from '../../components/Icon.astro'
+import Intro from '../../components/Intro.astro'
+import { services, servicePath } from '../../lib/services'
+const items = await services()
+---
+
+<Site
+  title="Security testing services"
+  description="Compare application, cloud and network assessments with penetration testing and vulnerability scanning. Find the right scope for your organization."
+>
+  <Intro
+    eyebrow="Services"
+    title="What we test"
+    description="Choose a system to assess or start with a broader review of your organization’s security."
+  />
+  <div class="wrap index-list">
+    {items.map((s) => (
+      <a href={servicePath(s)}>
+        <Icon name={s.id} />
+        <h2>{s.data.title}</h2>
+        <p>{s.data.description}</p>
+        <Icon class="diagonal" />
+      </a>
+    ))}
+  </div>
+</Site>

@@ -1,0 +1,153 @@
+---
+import '../styles/site.css'
+import Icon from '../components/Icon.astro'
+import { services, servicePath } from '../lib/services'
+interface Props {
+  title: string
+  description: string
+  contact?: boolean
+  missing?: boolean
+}
+const { title, description, contact = false, missing = false } = Astro.props
+const pages = await services()
+const path =
+  Astro.url.pathname
+    .replace(/^\/index\.html$/, '/')
+    .replace(/\.html$/, '')
+    .replace(/\/$/, '') || '/'
+const canonical = new URL(path, Astro.site)
+const social = new URL('/art/social.png', Astro.site)
+const nav = [
+  ['Services', '/services'],
+  ['Process', '/#process'],
+  ['About', '/company/about_us'],
+]
+const noindex = missing || import.meta.env.PUBLIC_NOINDEX === 'true'
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | PulsarPoint</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    {noindex && <meta name="robots" content="noindex,nofollow" />}
+    {!missing && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PulsarPoint" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title + ' | PulsarPoint'} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={social} />
+    <meta property="og:image:alt" content="PulsarPoint penetration testing. Know your exposure." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/art/favicon.svg" />
+    <link rel="apple-touch-icon" href="/art/apple-touch-icon.png" />
+  </head>
+  <body>
+    <a href="#main" class="skip">
+      Skip to content
+    </a>
+    <header class="wrap masthead">
+      <a class="brand" href="/">
+        <img src="/art/favicon.svg" width="42" height="45" alt="" />
+        PulsarPoint
+      </a>
+      <nav class="desktop" aria-label="Main">
+        {nav.map(([text, href]) => (
+          <a href={href} aria-current={path === href ? 'page' : undefined}>
+            {text}
+          </a>
+        ))}
+      </nav>
+      <a href="/company/contact_us" class="button dark" aria-current={contact ? 'page' : undefined}>
+        Contact us <Icon class="diagonal" />
+      </a>
+      <details class="mobile-nav">
+        <summary aria-label="Toggle navigation">
+          <Icon name="menu" />
+          <Icon name="close" />
+        </summary>
+        <nav aria-label="Main">
+          {nav.map(([text, href]) => (
+            <a href={href}>
+              {text}
+              <Icon />
+            </a>
+          ))}
+        </nav>
+      </details>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    {!contact && !missing && (
+      <div class="cta">
+        <div class="wrap flex flex-wrap items-center justify-between gap-6">
+          <div>
+            <p class="eyebrow">Get in touch</p>
+            <h2>What do you need tested?</h2>
+          </div>
+          <a href="/company/contact_us" class="button">
+            Contact us <Icon class="diagonal" />
+          </a>
+        </div>
+      </div>
+    )}
+    <footer class="wrap">
+      <div class="foot-grid">
+        <div>
+          <a href="/" class="brand">
+            <img src="/art/favicon.svg" width="42" height="45" alt="" />
+            PulsarPoint
+          </a>
+          <a class="email" href="mailto:info@pulsarpoint.com">
+            info@pulsarpoint.com
+          </a>
+        </div>
+        <nav aria-label="Service links">
+          <h2>Services</h2>
+          {pages.map((s) => (
+            <a href={servicePath(s)}>{s.data.title}</a>
+          ))}
+        </nav>
+        <nav aria-label="Company links">
+          <h2>Company</h2>
+          <a href="/company/about_us">About us</a>
+          <a href="/#process">Our process</a>
+          <a href="/company/contact_us">Contact us</a>
+          <a href="/company/privacy_policy">Privacy policy</a>
+        </nav>
+      </div>
+      <div class="footline">
+        <span>© {new Date().getUTCFullYear()} PulsarPoint LLC</span>
+        <a href="#main">
+          Back to top <Icon class="up" />
+        </a>
+      </div>
+    </footer>
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>('.mobile-nav')
+      if (menu) {
+        document.addEventListener('click', (event) => {
+          if (
+            event.target instanceof Element &&
+            (!menu.contains(event.target) || event.target.closest('a'))
+          )
+            menu.open = false
+        })
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && menu.open) {
+            menu.open = false
+            menu.querySelector('summary')?.focus()
+          }
+        })
+        menu.addEventListener('focusout', (event) => {
+          if (!menu.contains(event.relatedTarget as Node)) menu.open = false
+        })
+      }
+    </script>
+  </body>
+</html>

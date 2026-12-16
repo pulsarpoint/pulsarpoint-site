@@ -1,0 +1,36 @@
+---
+const paths = {
+  arrow: 'M3 12H21M13 4L21 12L13 20',
+  menu: 'M2 7H22 M2 17H22',
+  close: 'M5 5L19 19 M5 19L19 5',
+  download: 'M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5',
+  web_application_testing: 'M3 4h18v16H3zM3 9h18M6 6.5h1M9 6.5h1',
+  mobile_application_testing: 'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2ZM10 5h4M11 19h2',
+  cloud_security_testing: 'M6 18a5 5 0 0 1-.8-9.94A7 7 0 0 1 19 10a4 4 0 0 1-1 8H6Z',
+  internal_penetration_testing: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4m-6 4v-4h12v4',
+  vulnerability_scanning: 'M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6M3 12h18',
+  penetration_testing: 'M12 2l9 4v5q0 7-9 11-9-4-9-11V6ZM8 12l3 3 5-6',
+}
+interface Props {
+  name?: string
+  class?: string
+}
+const { name = 'arrow', class: extra } = Astro.props
+const path = paths[name as keyof typeof paths]
+if (!path) throw new Error('Missing icon ' + name)
+---
+
+<svg
+  class:list={['icon', extra]}
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  stroke="currentColor"
+  stroke-width="1.65"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  fill="none"
+>
+  <path d={path} />
+</svg>

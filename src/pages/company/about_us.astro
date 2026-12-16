@@ -1,0 +1,59 @@
+---
+import Site from '../../layouts/Site.astro'
+import Offices from '../../components/Offices.astro'
+import Intro from '../../components/Intro.astro'
+import Icon from '../../components/Icon.astro'
+---
+
+<Site
+  title="About our security team"
+  description="Meet PulsarPoint, a security testing company with offices in Houston and Belgrade. Learn about our work and approach to security reporting."
+>
+  <Intro
+    eyebrow="About PulsarPoint"
+    title="One team, two offices."
+    description="We help engineering and security teams understand how weaknesses in their systems affect their business."
+  />
+  <section class="wrap split block-space">
+    <div>
+      <p class="eyebrow">Our work</p>
+      <h2>Useful to both sides of the table</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Leadership needs to understand what a security issue means for the business. Engineers need
+        enough detail to fix it. We write our assessments for both audiences.
+      </p>
+      <p>
+        Our team in Houston and Belgrade reviews applications, cloud environments and internal networks.
+        We agree on scope and constraints with you before testing and document what the assessment
+        covered.
+      </p>
+      <a class="text-link" href="/#process">
+        Our process <Icon />
+      </a>
+    </div>
+  </section>
+  <section class="wrap split block-space rule">
+    <div>
+      <p class="eyebrow">Expertise</p>
+      <h2>Team certifications</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Our team’s security qualifications span application and infrastructure testing, identity and
+        cloud security.
+      </p>
+      <ul class="credentials" aria-label="Certifications">
+        {['OSCP', 'CARTP', 'CARTE', 'CRTP', 'CRTE'].map((name) => (
+          <li>{name}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <section id="offices" class="wrap block-space rule">
+    <p class="eyebrow">Locations</p>
+    <h2>Our offices</h2>
+    <Offices />
+  </section>
+</Site>

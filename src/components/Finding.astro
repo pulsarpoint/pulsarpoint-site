@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro'
+import { servicePath, reportPath, type Service } from '../lib/services'
+interface Props {
+  entry: Service
+  selector?: boolean
+  hidden?: boolean
+}
+const { entry, selector = false, hidden = false } = Astro.props
+const { order, finding, impact, fix, label, report } = entry.data
+---
+
+<article
+  class="finding"
+  hidden={hidden}
+  id={'example-' + entry.id}
+  aria-label={label + ' sample finding'}
+>
+  <div class="doc-header">
+    <p class="mono">Sample finding / {String(order).padStart(2, '0')}</p>
+    <img width="28" height="30" alt="" src="/art/favicon.svg" />
+  </div>
+  <h3>{finding}</h3>
+  <p>{impact}</p>
+  <h4>Recommended fix</h4>
+  <p>{fix}</p>
+  <div class="doc-links">
+    {selector && (
+      <a class="text-link" href={servicePath(entry)}>
+        Service details <Icon class="diagonal" />
+      </a>
+    )}
+    {report && (
+      <a class="text-link" href={reportPath(report)}>
+        Sample PDF <Icon name="download" />
+      </a>
+    )}
+    {!selector && !report && (
+      <a class="text-link" href="/#examples">
+        More examples <Icon />
+      </a>
+    )}
+  </div>
+</article>
